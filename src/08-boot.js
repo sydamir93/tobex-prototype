@@ -47,14 +47,15 @@ function renderMain(){const pr=parseRoute(S.route);if(!pr)return;if(AUTH_ROUTES.
 const SKEL_ROUTES=['products','myproducts','earnings','team','transactions','energy','notifications'];
 function skeletonPage(){return `<div class="page-h" aria-hidden="true"><div style="width:100%"><div class="skel" style="height:26px;width:200px"></div><div class="skel" style="height:14px;width:320px;max-width:80%;margin-top:8px"></div></div></div><div class="grid cols-4 keep" aria-hidden="true">${'<div class="card stat"><div class="skel" style="height:12px;width:60%"></div><div class="skel" style="height:24px;width:80%;margin-top:8px"></div></div>'.repeat(4)}</div><div class="card" style="margin-top:16px"><div class="card-b">${skeleton(5)}</div></div><span class="sr" role="status">Loading</span>`}
 function focusKey(el){if(!el||el===document.body||!$('#content')||!$('#content').contains(el)||el.id==='content')return null;if(el.id)return '#'+CSS.escape(el.id);const d=el.dataset||{};const a=['act','go','k','v','id','i','tab'].filter(k=>d[k]!=null).map(k=>`[data-${k}="${String(d[k]).replace(/["\\]/g,'\\$&')}"]`).join('');return a?el.tagName.toLowerCase()+a:null}
+function focusMain(){const m=$('#content');if(!m)return;m.setAttribute('tabindex','-1');m.focus({preventScroll:true});m.addEventListener('blur',()=>m.removeAttribute('tabindex'),{once:true})}
 function restoreFocus(k){if(!k)return;try{const el=$(k);if(el&&el.focus)el.focus({preventScroll:true})}catch(e){}}
 let firstPaint=true;
 function paintMain(top){
   const pr=parseRoute(S.route),r=R[pr.key];if(!r)return;if(r.game&&!top)return;
   const y=window.scrollY;const fk=top?null:focusKey(document.activeElement);clearROs();const main=$('#content');
-  if(top&&!firstPaint&&SKEL_ROUTES.includes(pr.key)&&!S.loaded.has(pr.key)){S.loaded.add(pr.key);main.innerHTML=skeletonPage();updateChrome(pr);window.scrollTo(0,0);main.focus({preventScroll:true});const want=S.route;setTimeout(()=>{if(S.route===want)paintMain(true)},REDUCED()?150:520);return}
+  if(top&&!firstPaint&&SKEL_ROUTES.includes(pr.key)&&!S.loaded.has(pr.key)){S.loaded.add(pr.key);main.innerHTML=skeletonPage();updateChrome(pr);window.scrollTo(0,0);focusMain();const want=S.route;setTimeout(()=>{if(S.route===want)paintMain(true)},REDUCED()?150:520);return}
   main.innerHTML=r.v();mountCharts(main);r.m&&r.m();updateChrome(pr);
-  if(top){window.scrollTo(0,0);if(!r.game&&!firstPaint&&!main.contains(document.activeElement)){main.focus({preventScroll:true})}}else{window.scrollTo(0,y);restoreFocus(fk)}
+  if(top){window.scrollTo(0,0);if(!r.game&&!firstPaint&&!main.contains(document.activeElement)){focusMain()}}else{window.scrollTo(0,y);restoreFocus(fk)}
   firstPaint=false;
 }
 function pageTitle(pr){if(pr.key==='product'||pr.key==='checkout'){const p=PM[pr.arg];return p?p.name:'Product'}return R[pr.key].t}
@@ -80,7 +81,7 @@ function buildShell(){
   <div class="main"><header class="top"><button class="icon-btn hide-m" data-act="navToggle" aria-label="Toggle navigation">${I('bars')}</button><a class="m-brand" href="#dashboard" data-go="dashboard" aria-label="TOBEX Commodities home"><img src="${IMG.logo}" alt="TOBEX Commodities"></a><button class="icon-btn m-back" data-act="back" aria-label="Back">${I('arrow-left')}</button><span class="m-title" id="mTitle"></span><div class="crumbs" id="crumbs"></div>
    <div class="gsearch" role="search"><span class="inp-i">${I('magnifying-glass')}</span><input id="gq" type="search" placeholder="Search pages, products, transactions" autocomplete="off" aria-label="Search" role="combobox" aria-expanded="false" aria-controls="gres"><div class="search-res" id="gres" role="listbox" hidden></div></div>
    <div class="top-act"><button class="icon-btn only-m" data-act="searchOpen" aria-label="Search" style="display:none">${I('magnifying-glass')}</button><button class="icon-btn" data-act="themeMenu" id="themeBtn" aria-label="Change theme" aria-haspopup="menu" aria-expanded="false">${I('circle-half-stroke')}</button><button class="icon-btn" data-act="bell" aria-label="Notifications" aria-haspopup="menu" aria-expanded="false">${I('bell')}<span class="dot" data-dot="notif" hidden>0</span></button><button class="prof-btn" data-act="profMenu" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">${avatar(USER.name)}<span class="pn sm" style="font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${USER.first}</span>${I('chevron-down','hide-m')}</button></div></header>
-   <main class="page" id="content" tabindex="-1" style="outline:none"></main><footer class="foot"><span>© 2026 TOBEX Commodities. Prototype with illustrative data.</span><span>All amounts in USD · GMT+8</span></footer></div>
+   <main class="page" id="content" style="outline:none"></main><footer class="foot"><span>© 2026 TOBEX Commodities. Prototype with illustrative data.</span><span>All amounts in USD · GMT+8</span></footer></div>
   <nav class="bnav" aria-label="Mobile primary">${bn.map(b=>`<a class="bn-i" href="#${b[0]}" data-go="${b[0]}" data-bn="${b[0]}">${I(b[2])}<span>${b[1]}</span></a>`).join('')}<button class="bn-i" data-act="more" data-bn="more" aria-haspopup="dialog" aria-label="More">${I('ellipsis')}<span>More</span></button></nav>`;
   S.shell=true;syncNav();updateThemeIcon();
 }
@@ -131,7 +132,7 @@ function pickSearch(r){
 }
 /* ================= ACTIONS ================= */
 const A={};
-A.skip=(d,el,e)=>{e.preventDefault();$('#content').focus()};
+A.skip=(d,el,e)=>{e.preventDefault();focusMain()};
 A.back=()=>{const pr=parseRoute(S.route);let to=PARENT[pr.key];if(pr.key==='checkout')to='product-'+pr.arg;go(to||'dashboard')};
 A.install=()=>{closeMenu();closeSheet(true);openModal(`${modalHead('Install the TOBEX app')}<div class="modal-b stack" style="gap:14px"><div class="row" style="gap:14px"><img src="${IMG.fav}" width="48" height="48" alt="" style="border-radius:10px;border:1px solid var(--line)"><div><b>TOBEX Commodities</b><div class="xs muted">Opens full screen, with its own icon on your home screen.</div></div></div><ol class="steps-l"><li><b>iPhone or iPad:</b> tap Share in Safari, then <b>Add to Home Screen</b>.</li><li><b>Android:</b> open the browser menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li><li><b>Desktop Chrome or Edge:</b> click the install icon at the right of the address bar.</li></ol>${alertBox('info','This prototype shows the install guidance only. Installation is available once the app is hosted on its production domain.','circle-info')}</div><div class="modal-f"><button class="btn" data-act="closeModal" data-autofocus>Got it</button></div>`)};
 A.filterSheet=()=>{closeSheet(true);lastFocus=document.activeElement;const w=document.createElement('div');w.className='sheet-wrap';w.id='sheetWrap';

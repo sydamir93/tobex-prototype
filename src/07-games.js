@@ -226,7 +226,7 @@ function mountEgg(){
       st.swing=0;st.impacted=false;
     }
     smash.addEventListener('click',doSmash);
-    canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x>.25&&x<.75&&y>.12&&y<.85)doSmash()});
+    canvas.addEventListener('pointerdown',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x>.25&&x<.75&&y>.12&&y<.85)doSmash()});
     canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doSmash()}});
     function showReveal(){
       const p=st.prize;st.phase='reveal';
@@ -320,11 +320,12 @@ function mountRain(){
     for(let i=0;i<14;i++){spawn(cs[i],true)}st.spawned=0;st.large=0;
     function start(){
       if(S.rainPasses<=0){confirmDialog({title:'No event passes left',body:'Buy a Gold Coin Rain pass for 300 Energy Points to join another round.',label:'Buy for 300 EP',icon:'ticket',onYes:()=>{buyChance('rain')}});return}
+      stage.classList.add('playing');{const r=stage.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)stage.scrollIntoView({block:r.height>innerHeight?'start':'center',behavior:REDUCED()?'auto':'smooth'})}
       S.rainPasses--;ov.innerHTML='';hud.hidden=false;cs.forEach(c=>c.on=false);st.phase='count';st.cd=3.99;st.count=0;st.pts=0;st.spawned=0;st.large=0;st.elapsed=0;$('#rainCoins').textContent='0';$('#rainPts').textContent='0';
     }
     window.__rainStart=start;
     function end(){
-      st.phase='done';hud.hidden=true;
+      st.phase='done';hud.hidden=true;stage.classList.remove('playing');
       const coins=st.count,pts=st.pts,bonus=coins>=30?2:coins>=20?.5:0,acc=st.spawned?Math.round(coins/st.spawned*100):0;
       const now=new Date(NOW);S.ep+=pts;EP_LOG.unshift({id:'EP-'+(9042+EP_LOG.length),title:`Gold Coin Rain · ${coins} coins`,d:pts,date:now});
       REW_LOG.unshift({id:'RW-'+(5522+REW_LOG.length),kind:'Gold Coin Rain',title:`Gold Coin Rain · ${coins} coins`,val:'+'+num(pts)+' EP'+(bonus?' +'+money(bonus):''),date:now});
@@ -334,6 +335,7 @@ function mountRain(){
       $('#rainAgain').addEventListener('click',()=>{if(S.rainPasses>0){ov.innerHTML='';start()}else buyChance('rain',()=>{const s=$('#rainAgain span');if(s)s.textContent='Play again'})});$('#rainAgain').focus();
     }
     canvas.addEventListener('pointerdown',e=>{
+      if(st.phase==='run'||st.phase==='count')e.preventDefault();
       if(st.phase!=='run')return;const r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,H=r.height;let best=null,bz=-99;
       cs.forEach(c=>{if(!c.on||c.col)return;const d=cam.position.z-c.z,sx=(c.x/(Math.tan(cam.fov*Math.PI/360)*d*cam.aspect)*.5+.5)*r.width,sy=(-c.y/(Math.tan(cam.fov*Math.PI/360)*d)*.5+.5)*H,rad=Math.max(c.s*(H/2)/(Math.tan(cam.fov*Math.PI/360)*d)*1.15,26);if(Math.hypot(px-sx,py-sy)<=rad&&c.z>bz){best=c;bz=c.z}});
       if(best){best.col=true;best.ct=0;st.count++;st.pts+=best.val;$('#rainCoins').textContent=st.count;$('#rainPts').textContent=st.pts;const f=document.createElement('div');f.className='float-pt';f.textContent='+'+best.val;f.style.left=(px+r.left-stage.getBoundingClientRect().left)+'px';f.style.top=(py-10)+'px';stage.appendChild(f);setTimeout(()=>f.remove(),900)}

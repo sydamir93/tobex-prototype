@@ -497,7 +497,10 @@ button.list-i:hover{background:var(--surface-2)}
 .feat-art{width:84px;height:84px;border-radius:var(--r);flex:none;display:grid;place-items:center;font-size:34px;color:#F6D97A;background:radial-gradient(circle at 35% 30%,#1B5C3B,#06251A)}
 /* games */
 .stage{position:relative;border-radius:var(--r);overflow:hidden;height:clamp(440px,72vh,680px);background:#04130C;color:#fff;border:1px solid #17382A;isolation:isolate;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;outline:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;outline:none;-webkit-tap-highlight-color:transparent}
+.stage.playing,.stage.playing canvas{touch-action:none;overscroll-behavior:contain}
+.stage canvas:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.float-pt{pointer-events:none}
 .stage-bg{position:absolute;inset:0;z-index:0;background:radial-gradient(900px 520px at 50% 8%,rgba(214,165,43,.22),transparent 62%),radial-gradient(700px 400px at 50% 100%,rgba(19,128,68,.35),transparent 70%),linear-gradient(#03100A,#082418 60%,#05180F)}
 .stage-bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.018) 118px 119px);mask-image:linear-gradient(transparent,#000 40%,#000)}
 .rays{position:absolute;inset:-20% -10% auto;height:90%;background:conic-gradient(from 180deg at 50% 0,transparent 0 40%,rgba(255,226,140,.10) 44%,transparent 48%,transparent 52%,rgba(255,226,140,.08) 56%,transparent 60%);mask-image:linear-gradient(#000,transparent 85%);animation:sway 9s ease-in-out infinite alternate}

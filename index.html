@@ -507,7 +507,10 @@ button.list-i:hover{background:var(--surface-2)}
 .feat-art{width:84px;height:84px;border-radius:var(--r);flex:none;display:grid;place-items:center;font-size:34px;color:#F6D97A;background:radial-gradient(circle at 35% 30%,#1B5C3B,#06251A)}
 /* games */
 .stage{position:relative;border-radius:var(--r);overflow:hidden;height:clamp(440px,72vh,680px);background:#04130C;color:#fff;border:1px solid #17382A;isolation:isolate;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;outline:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;outline:none;-webkit-tap-highlight-color:transparent}
+.stage.playing,.stage.playing canvas{touch-action:none;overscroll-behavior:contain}
+.stage canvas:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.float-pt{pointer-events:none}
 .stage-bg{position:absolute;inset:0;z-index:0;background:radial-gradient(900px 520px at 50% 8%,rgba(214,165,43,.22),transparent 62%),radial-gradient(700px 400px at 50% 100%,rgba(19,128,68,.35),transparent 70%),linear-gradient(#03100A,#082418 60%,#05180F)}
 .stage-bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 118px,rgba(255,255,255,.018) 118px 119px);mask-image:linear-gradient(transparent,#000 40%,#000)}
 .rays{position:absolute;inset:-20% -10% auto;height:90%;background:conic-gradient(from 180deg at 50% 0,transparent 0 40%,rgba(255,226,140,.10) 44%,transparent 48%,transparent 52%,rgba(255,226,140,.08) 56%,transparent 60%);mask-image:linear-gradient(#000,transparent 85%);animation:sway 9s ease-in-out infinite alternate}
@@ -1948,7 +1951,7 @@ function mountEgg(){
       st.swing=0;st.impacted=false;
     }
     smash.addEventListener('click',doSmash);
-    canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x>.25&&x<.75&&y>.12&&y<.85)doSmash()});
+    canvas.addEventListener('pointerdown',e=>{e.preventDefault();const r=canvas.getBoundingClientRect();const x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(x>.25&&x<.75&&y>.12&&y<.85)doSmash()});
     canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();doSmash()}});
     function showReveal(){
       const p=st.prize;st.phase='reveal';
@@ -2042,11 +2045,12 @@ function mountRain(){
     for(let i=0;i<14;i++){spawn(cs[i],true)}st.spawned=0;st.large=0;
     function start(){
       if(S.rainPasses<=0){confirmDialog({title:'No event passes left',body:'Buy a Gold Coin Rain pass for 300 Energy Points to join another round.',label:'Buy for 300 EP',icon:'ticket',onYes:()=>{buyChance('rain')}});return}
+      stage.classList.add('playing');{const r=stage.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)stage.scrollIntoView({block:r.height>innerHeight?'start':'center',behavior:REDUCED()?'auto':'smooth'})}
       S.rainPasses--;ov.innerHTML='';hud.hidden=false;cs.forEach(c=>c.on=false);st.phase='count';st.cd=3.99;st.count=0;st.pts=0;st.spawned=0;st.large=0;st.elapsed=0;$('#rainCoins').textContent='0';$('#rainPts').textContent='0';
     }
     window.__rainStart=start;
     function end(){
-      st.phase='done';hud.hidden=true;
+      st.phase='done';hud.hidden=true;stage.classList.remove('playing');
       const coins=st.count,pts=st.pts,bonus=coins>=30?2:coins>=20?.5:0,acc=st.spawned?Math.round(coins/st.spawned*100):0;
       const now=new Date(NOW);S.ep+=pts;EP_LOG.unshift({id:'EP-'+(9042+EP_LOG.length),title:`Gold Coin Rain · ${coins} coins`,d:pts,date:now});
       REW_LOG.unshift({id:'RW-'+(5522+REW_LOG.length),kind:'Gold Coin Rain',title:`Gold Coin Rain · ${coins} coins`,val:'+'+num(pts)+' EP'+(bonus?' +'+money(bonus):''),date:now});
@@ -2056,6 +2060,7 @@ function mountRain(){
       $('#rainAgain').addEventListener('click',()=>{if(S.rainPasses>0){ov.innerHTML='';start()}else buyChance('rain',()=>{const s=$('#rainAgain span');if(s)s.textContent='Play again'})});$('#rainAgain').focus();
     }
     canvas.addEventListener('pointerdown',e=>{
+      if(st.phase==='run'||st.phase==='count')e.preventDefault();
       if(st.phase!=='run')return;const r=canvas.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,H=r.height;let best=null,bz=-99;
       cs.forEach(c=>{if(!c.on||c.col)return;const d=cam.position.z-c.z,sx=(c.x/(Math.tan(cam.fov*Math.PI/360)*d*cam.aspect)*.5+.5)*r.width,sy=(-c.y/(Math.tan(cam.fov*Math.PI/360)*d)*.5+.5)*H,rad=Math.max(c.s*(H/2)/(Math.tan(cam.fov*Math.PI/360)*d)*1.15,26);if(Math.hypot(px-sx,py-sy)<=rad&&c.z>bz){best=c;bz=c.z}});
       if(best){best.col=true;best.ct=0;st.count++;st.pts+=best.val;$('#rainCoins').textContent=st.count;$('#rainPts').textContent=st.pts;const f=document.createElement('div');f.className='float-pt';f.textContent='+'+best.val;f.style.left=(px+r.left-stage.getBoundingClientRect().left)+'px';f.style.top=(py-10)+'px';stage.appendChild(f);setTimeout(()=>f.remove(),900)}
@@ -2132,14 +2137,15 @@ function renderMain(){const pr=parseRoute(S.route);if(!pr)return;if(AUTH_ROUTES.
 const SKEL_ROUTES=['products','myproducts','earnings','team','transactions','energy','notifications'];
 function skeletonPage(){return `<div class="page-h" aria-hidden="true"><div style="width:100%"><div class="skel" style="height:26px;width:200px"></div><div class="skel" style="height:14px;width:320px;max-width:80%;margin-top:8px"></div></div></div><div class="grid cols-4 keep" aria-hidden="true">${'<div class="card stat"><div class="skel" style="height:12px;width:60%"></div><div class="skel" style="height:24px;width:80%;margin-top:8px"></div></div>'.repeat(4)}</div><div class="card" style="margin-top:16px"><div class="card-b">${skeleton(5)}</div></div><span class="sr" role="status">Loading</span>`}
 function focusKey(el){if(!el||el===document.body||!$('#content')||!$('#content').contains(el)||el.id==='content')return null;if(el.id)return '#'+CSS.escape(el.id);const d=el.dataset||{};const a=['act','go','k','v','id','i','tab'].filter(k=>d[k]!=null).map(k=>`[data-${k}="${String(d[k]).replace(/["\\]/g,'\\$&')}"]`).join('');return a?el.tagName.toLowerCase()+a:null}
+function focusMain(){const m=$('#content');if(!m)return;m.setAttribute('tabindex','-1');m.focus({preventScroll:true});m.addEventListener('blur',()=>m.removeAttribute('tabindex'),{once:true})}
 function restoreFocus(k){if(!k)return;try{const el=$(k);if(el&&el.focus)el.focus({preventScroll:true})}catch(e){}}
 let firstPaint=true;
 function paintMain(top){
   const pr=parseRoute(S.route),r=R[pr.key];if(!r)return;if(r.game&&!top)return;
   const y=window.scrollY;const fk=top?null:focusKey(document.activeElement);clearROs();const main=$('#content');
-  if(top&&!firstPaint&&SKEL_ROUTES.includes(pr.key)&&!S.loaded.has(pr.key)){S.loaded.add(pr.key);main.innerHTML=skeletonPage();updateChrome(pr);window.scrollTo(0,0);main.focus({preventScroll:true});const want=S.route;setTimeout(()=>{if(S.route===want)paintMain(true)},REDUCED()?150:520);return}
+  if(top&&!firstPaint&&SKEL_ROUTES.includes(pr.key)&&!S.loaded.has(pr.key)){S.loaded.add(pr.key);main.innerHTML=skeletonPage();updateChrome(pr);window.scrollTo(0,0);focusMain();const want=S.route;setTimeout(()=>{if(S.route===want)paintMain(true)},REDUCED()?150:520);return}
   main.innerHTML=r.v();mountCharts(main);r.m&&r.m();updateChrome(pr);
-  if(top){window.scrollTo(0,0);if(!r.game&&!firstPaint&&!main.contains(document.activeElement)){main.focus({preventScroll:true})}}else{window.scrollTo(0,y);restoreFocus(fk)}
+  if(top){window.scrollTo(0,0);if(!r.game&&!firstPaint&&!main.contains(document.activeElement)){focusMain()}}else{window.scrollTo(0,y);restoreFocus(fk)}
   firstPaint=false;
 }
 function pageTitle(pr){if(pr.key==='product'||pr.key==='checkout'){const p=PM[pr.arg];return p?p.name:'Product'}return R[pr.key].t}
@@ -2165,7 +2171,7 @@ function buildShell(){
   <div class="main"><header class="top"><button class="icon-btn hide-m" data-act="navToggle" aria-label="Toggle navigation">${I('bars')}</button><a class="m-brand" href="#dashboard" data-go="dashboard" aria-label="TOBEX Commodities home"><img src="${IMG.logo}" alt="TOBEX Commodities"></a><button class="icon-btn m-back" data-act="back" aria-label="Back">${I('arrow-left')}</button><span class="m-title" id="mTitle"></span><div class="crumbs" id="crumbs"></div>
    <div class="gsearch" role="search"><span class="inp-i">${I('magnifying-glass')}</span><input id="gq" type="search" placeholder="Search pages, products, transactions" autocomplete="off" aria-label="Search" role="combobox" aria-expanded="false" aria-controls="gres"><div class="search-res" id="gres" role="listbox" hidden></div></div>
    <div class="top-act"><button class="icon-btn only-m" data-act="searchOpen" aria-label="Search" style="display:none">${I('magnifying-glass')}</button><button class="icon-btn" data-act="themeMenu" id="themeBtn" aria-label="Change theme" aria-haspopup="menu" aria-expanded="false">${I('circle-half-stroke')}</button><button class="icon-btn" data-act="bell" aria-label="Notifications" aria-haspopup="menu" aria-expanded="false">${I('bell')}<span class="dot" data-dot="notif" hidden>0</span></button><button class="prof-btn" data-act="profMenu" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">${avatar(USER.name)}<span class="pn sm" style="font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${USER.first}</span>${I('chevron-down','hide-m')}</button></div></header>
-   <main class="page" id="content" tabindex="-1" style="outline:none"></main><footer class="foot"><span>© 2026 TOBEX Commodities. Prototype with illustrative data.</span><span>All amounts in USD · GMT+8</span></footer></div>
+   <main class="page" id="content" style="outline:none"></main><footer class="foot"><span>© 2026 TOBEX Commodities. Prototype with illustrative data.</span><span>All amounts in USD · GMT+8</span></footer></div>
   <nav class="bnav" aria-label="Mobile primary">${bn.map(b=>`<a class="bn-i" href="#${b[0]}" data-go="${b[0]}" data-bn="${b[0]}">${I(b[2])}<span>${b[1]}</span></a>`).join('')}<button class="bn-i" data-act="more" data-bn="more" aria-haspopup="dialog" aria-label="More">${I('ellipsis')}<span>More</span></button></nav>`;
   S.shell=true;syncNav();updateThemeIcon();
 }
@@ -2216,7 +2222,7 @@ function pickSearch(r){
 }
 /* ================= ACTIONS ================= */
 const A={};
-A.skip=(d,el,e)=>{e.preventDefault();$('#content').focus()};
+A.skip=(d,el,e)=>{e.preventDefault();focusMain()};
 A.back=()=>{const pr=parseRoute(S.route);let to=PARENT[pr.key];if(pr.key==='checkout')to='product-'+pr.arg;go(to||'dashboard')};
 A.install=()=>{closeMenu();closeSheet(true);openModal(`${modalHead('Install the TOBEX app')}<div class="modal-b stack" style="gap:14px"><div class="row" style="gap:14px"><img src="${IMG.fav}" width="48" height="48" alt="" style="border-radius:10px;border:1px solid var(--line)"><div><b>TOBEX Commodities</b><div class="xs muted">Opens full screen, with its own icon on your home screen.</div></div></div><ol class="steps-l"><li><b>iPhone or iPad:</b> tap Share in Safari, then <b>Add to Home Screen</b>.</li><li><b>Android:</b> open the browser menu, then <b>Install app</b> or <b>Add to Home screen</b>.</li><li><b>Desktop Chrome or Edge:</b> click the install icon at the right of the address bar.</li></ol>${alertBox('info','This prototype shows the install guidance only. Installation is available once the app is hosted on its production domain.','circle-info')}</div><div class="modal-f"><button class="btn" data-act="closeModal" data-autofocus>Got it</button></div>`)};
 A.filterSheet=()=>{closeSheet(true);lastFocus=document.activeElement;const w=document.createElement('div');w.className='sheet-wrap';w.id='sheetWrap';
