@@ -5,7 +5,7 @@
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const I=(n,c='')=>`<i class="fa-solid fa-${n} ico${c?' '+c:''}" aria-hidden="true"></i>`;
+const I=(n,c='')=>`<svg class="ico${c?' '+c:''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONS[n]||ICONS.circle}</svg>`;
 const IB=n=>`<i class="fa-brands fa-${n} ico" aria-hidden="true"></i>`;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -34,19 +34,22 @@ const USER={name:'Daniel Tan Wei Ming',first:'Daniel',email:'daniel.tan@example.
 const CATS=['Precious Metals','Energy','Agriculture','Base Metals'];
 const CATK={'Precious Metals':'precious','Energy':'energy','Agriculture':'agri','Base Metals':'base'};
 const PRODUCTS=[
- {id:'p1',name:'Gold Spot Series A',cat:'Precious Metals',icon:'coins',price:500,rate:1.2,days:45,slots:312,total:1000,vip:1,tag:'Popular',risk:'Low',unit:'1 oz LBMA Good Delivery bar',origin:'Perth Mint, AU',grade:'99.99% fine',desc:'Exposure to physically allocated gold held in an insured vault. Yield is distributed daily and principal returns at maturity.'},
- {id:'p2',name:'Silver Reserve 60',cat:'Precious Metals',icon:'medal',price:250,rate:0.95,days:60,slots:540,total:1200,vip:1,tag:'',risk:'Low',unit:'50 oz silver bar',origin:'Royal Canadian Mint',grade:'99.95% fine',desc:'Allocated silver bullion with a 60-day term, suited to smaller starting positions with steady daily distributions.'},
- {id:'p3',name:'Platinum Vault 90',cat:'Precious Metals',icon:'gem',price:2000,rate:1.6,days:90,slots:38,total:200,vip:3,tag:'Limited',risk:'Moderate',unit:'10 oz platinum ingot',origin:'Johnson Matthey, UK',grade:'99.95% pure',desc:'A long-term platinum position for Gold members and above. Higher daily rate in exchange for a 90-day lock-in.'},
- {id:'p4',name:'Brent Crude Cycle',cat:'Energy',icon:'oil-well',price:800,rate:1.4,days:30,slots:150,total:600,vip:1,tag:'',risk:'Moderate',unit:'1,000 bbl forward tranche',origin:'North Sea, Brent blend',grade:'API 38',desc:'A 30-day cycle linked to Brent crude forward contracts. Price movement can affect the next cycle rate.'},
- {id:'p5',name:'LNG Spot Series',cat:'Energy',icon:'fire-flame-curved',price:1200,rate:1.5,days:30,slots:0,total:400,vip:2,tag:'',risk:'Moderate',unit:'10,000 MMBtu tranche',origin:'Bintulu, Sarawak',grade:'Spot cargo',desc:'Liquefied natural gas cargo tranche. This series is fully subscribed and reopens with the next cycle.'},
- {id:'p6',name:'Crude Palm Oil Forward',cat:'Agriculture',icon:'droplet',price:300,rate:1.0,days:50,slots:720,total:2000,vip:1,tag:'New',risk:'Low',unit:'25 MT CPO tranche',origin:'Port Klang, Malaysia',grade:'RBD grade, MPOB certified',desc:'Forward position on Malaysian crude palm oil, with delivery documents held by the custodian until maturity.'},
- {id:'p7',name:'Natural Rubber SMR 20',cat:'Agriculture',icon:'tree',price:150,rate:0.8,days:40,slots:1100,total:3000,vip:1,tag:'',risk:'Low',unit:'20 MT bale lot',origin:'Johor, Malaysia',grade:'SMR 20',desc:'Standard Malaysian Rubber lot held in a licensed warehouse. A low entry price and a short 40-day term.'},
- {id:'p8',name:'Arabica Coffee Harvest',cat:'Agriculture',icon:'mug-hot',price:200,rate:0.85,days:35,slots:460,total:1500,vip:1,tag:'',risk:'Moderate',unit:'37,500 lb lot',origin:'Minas Gerais, Brazil',grade:'Grade 2, screen 16',desc:'Seasonal arabica lot tied to the current harvest. Subject to weather and freight timing.'},
- {id:'p9',name:'LME Copper Grade A',cat:'Base Metals',icon:'industry',price:600,rate:1.1,days:45,slots:205,total:800,vip:1,tag:'',risk:'Moderate',unit:'5 MT cathode lot',origin:'LME-registered warehouse',grade:'Grade A, 99.99% Cu',desc:'Copper cathode lot referenced to LME warehouse warrants. Industrial demand drives the reference price.'},
- {id:'p10',name:'Tin Ingot 99.9',cat:'Base Metals',icon:'layer-group',price:400,rate:1.0,days:60,slots:12,total:300,vip:2,tag:'Limited',risk:'Moderate',unit:'1 MT ingot lot',origin:'Kuala Lumpur Tin Market',grade:'99.9% Sn',desc:'Tin ingots from the Malaysian smelting sector. Only a few allocations remain in the current series.'}
+ {id:'p1',name:'Gold Spot Series A',cat:'Precious Metals',icon:'coins',price:500,rate:4.2,days:45,slots:312,total:1000,vip:1,tag:'Popular',risk:'Low',unit:'0.12 oz allocated gold (fractional)',origin:'Perth Mint, AU',grade:'99.99% fine',desc:'Exposure to physically allocated gold held in an insured vault. Returns accrue daily and principal returns at maturity.'},
+ {id:'p2',name:'Silver Reserve 60',cat:'Precious Metals',icon:'medal',price:250,rate:3.8,days:60,slots:540,total:1200,vip:1,tag:'',risk:'Low',unit:'5 oz allocated silver (fractional)',origin:'Royal Canadian Mint',grade:'99.95% fine',desc:'Allocated silver bullion with a 60-day term, suited to smaller starting positions with steady distributions.'},
+ {id:'p3',name:'Platinum Vault 90',cat:'Precious Metals',icon:'gem',price:2000,rate:5.6,days:90,slots:38,total:200,vip:3,tag:'Limited',risk:'Moderate',unit:'1 oz platinum allocation',origin:'Johnson Matthey, UK',grade:'99.95% pure',desc:'A long-term platinum position for Gold members and above. A higher indicative return in exchange for a 90-day lock-in.'},
+ {id:'p4',name:'Brent Crude Cycle',cat:'Energy',icon:'oil-well',price:800,rate:6.8,days:30,slots:150,total:600,vip:1,tag:'',risk:'Moderate',unit:'10 bbl Brent forward exposure',origin:'North Sea, Brent blend',grade:'API 38',desc:'A 30-day cycle linked to Brent crude forward contracts. Price movement can affect the next cycle rate.'},
+ {id:'p5',name:'LNG Spot Series',cat:'Energy',icon:'fire-flame-curved',price:1200,rate:7.2,days:30,slots:0,total:400,vip:2,tag:'',risk:'Moderate',unit:'100 MMBtu LNG exposure',origin:'Bintulu, Sarawak',grade:'Spot cargo',desc:'Liquefied natural gas cargo tranche. This series is fully subscribed and reopens with the next cycle.'},
+ {id:'p6',name:'Crude Palm Oil Forward',cat:'Agriculture',icon:'droplet',price:300,rate:5.4,days:50,slots:720,total:2000,vip:1,tag:'New',risk:'Low',unit:'0.3 MT CPO forward exposure',origin:'Port Klang, Malaysia',grade:'RBD grade, MPOB certified',desc:'Forward position on Malaysian crude palm oil, with delivery documents held by the custodian until maturity.'},
+ {id:'p7',name:'Natural Rubber SMR 20',cat:'Agriculture',icon:'tree',price:150,rate:4.6,days:40,slots:1100,total:3000,vip:1,tag:'',risk:'Low',unit:'80 kg SMR 20 allocation',origin:'Johor, Malaysia',grade:'SMR 20',desc:'Standard Malaysian Rubber lot held in a licensed warehouse. A low entry price and a short 40-day term.'},
+ {id:'p8',name:'Arabica Coffee Harvest',cat:'Agriculture',icon:'mug-hot',price:200,rate:6.2,days:35,slots:460,total:1500,vip:1,tag:'',risk:'Moderate',unit:'55 lb arabica allocation',origin:'Minas Gerais, Brazil',grade:'Grade 2, screen 16',desc:'Seasonal arabica lot tied to the current harvest. Subject to weather and freight timing.'},
+ {id:'p9',name:'LME Copper Grade A',cat:'Base Metals',icon:'industry',price:600,rate:5.3,days:45,slots:205,total:800,vip:1,tag:'',risk:'Moderate',unit:'60 kg copper cathode allocation',origin:'LME-registered warehouse',grade:'Grade A, 99.99% Cu',desc:'Copper cathode lot referenced to LME warehouse warrants. Industrial demand drives the reference price.'},
+ {id:'p10',name:'Tin Ingot 99.9',cat:'Base Metals',icon:'layer-group',price:400,rate:5.0,days:60,slots:12,total:300,vip:2,tag:'Limited',risk:'Moderate',unit:'11 kg tin ingot allocation',origin:'Kuala Lumpur Tin Market',grade:'99.9% Sn',desc:'Tin ingots from the Malaysian smelting sector. Only a few allocations remain in the current series.'}
 ];
 const PM=Object.fromEntries(PRODUCTS.map(p=>[p.id,p]));
-const dailyOf=(pid,qty)=>PM[pid].price*qty*PM[pid].rate/100;
+const dailyOf=(pid,qty)=>PM[pid].price*qty*PM[pid].rate/100/365;
+const termReturn=p=>p.rate*p.days/365;
+const RISKS=p=>[['Capital at risk','The value of the commodity can fall as well as rise. You may get back less than you put in.'],['Returns are not guaranteed','The indicative return is a target for this cycle. It can be lower, or zero, and can change between cycles.'],['Locked for the term',`Your money is committed for ${p.days} days and cannot be withdrawn early.`],[p.cat==='Agriculture'?'Harvest and freight':p.cat==='Energy'?'Price volatility':'Market and custody','Weather, freight, supply shocks, exchange rates and custodian performance can all affect returns.'],['Referral and game rewards','Referral commissions and prize games are promotional. They are not part of a product’s return and should not be a reason to invest.']];
+const riskNote=()=>`<p class="xs muted risk-note">${I('triangle-exclamation')}Capital at risk. Indicative returns are not guaranteed, and past performance is not a guide to future results.</p>`;
 const endOf=o=>addDays(o.start,PM[o.pid].days);
 let OWNED=[
  {id:'ORD-100482',pid:'p1',qty:2,start:new Date(2026,10,6,10,12),status:'Active'},
@@ -67,7 +70,7 @@ const MEMBERS=(()=>{
   ];
   return L.map((r,i)=>{const [y,m,d]=r[3].split('-').map(Number);return {id:'TBK-'+(310440+i*37),idx:i,name:r[0],lvl:r[1],parent:r[2],joined:new Date(y,m-1,d),vip:r[4]?2:1,active:r[5]==='A',hold:r[6],phone:'+60 1'+(1+i%9)+'-'+(200+i*13)+' '+(1000+i*271).toString().slice(0,4),email:r[0].toLowerCase().replace(/[^a-z]+/g,'.')+'@example.com'}});
 })();
-const RATE={1:8,2:3,3:1.5};
+const RATE={1:1,2:0.5,3:0.25};
 /* commission events (referral commission on a downline purchase) */
 const COMM=[];
 (function(){
@@ -89,7 +92,7 @@ const COMM=[];
 /* earnings series (90 days) */
 const EARN=(()=>{
   const out=[];
-  const bonusPool=[2,5,8.5,12.5,3.5];
+  const bonusPool=[0.5,1,1.5,2.5,0.75];
   for(let i=89;i>=0;i--){
     const d=addDays(TODAY,-i);
     let y=0;
@@ -102,7 +105,7 @@ const EARN=(()=>{
   }
   return out;
 })();
-const PRE_MONTHS=[['Mar',96],['Apr',214],['May',388],['Jun',522],['Jul',690],['Aug',812]];
+const PRE_MONTHS=[['Mar',6.2],['Apr',13.8],['May',22.5],['Jun',31.4],['Jul',38.9],['Aug',44.6]];
 const EARN_PRE=PRE_MONTHS.reduce((s,m)=>s+m[1],0);
 const sumE=(arr,k='total')=>r2(arr.reduce((s,e)=>s+e[k],0));
 const lastE=n=>EARN.slice(-n);
@@ -116,7 +119,7 @@ const tx=(o)=>{TX.push(Object.assign({id:'TX'+(TXN--),status:'completed',fee:0},
   const dt=(m,d,h,mi)=>new Date(2026,m,d,h,mi);
   tx({type:'withdrawal',title:'Withdrawal to Maybank •••• 4821',amount:-500,status:'pending',date:dt(11,3,14,20),method:'Bank transfer',fee:7.5,ref:'WD-883412'});
   tx({type:'recharge',title:'Recharge via Bank QR Transfer',amount:1000,date:dt(11,2,10,5),method:'Bank QR Transfer',ref:'RC-771920'});
-  tx({type:'reward',title:'Golden Egg Smashing reward',amount:12.5,date:dt(10,30,18,44),method:'Rewards',ref:'GE-2291'});
+  tx({type:'reward',title:'Golden Egg Smashing reward',amount:2.5,date:dt(10,30,18,44),method:'Rewards',ref:'GE-2291'});
   tx({type:'recharge',title:'Recharge via Visa •••• 0094',amount:300,status:'failed',date:dt(10,28,9,12),method:'Visa / Mastercard',ref:'RC-770611',note:'The card issuer declined the payment. No funds were taken.'});
   tx({type:'purchase',title:'Purchase · Crude Palm Oil Forward ×3',amount:-900,date:dt(10,25,11,30),method:'Wallet',ref:'ORD-100559'});
   tx({type:'withdrawal',title:'Withdrawal to Maybank •••• 4821',amount:-250,date:dt(10,22,16,2),method:'Bank transfer',fee:3.75,ref:'WD-880104'});
@@ -153,17 +156,18 @@ let BANKS=[
 ];
 const VIP=[
  {n:1,name:'Copper',hold:0,team:0,ep:0,bonus:0,fee:2,chances:1,perk:['Access to all standard products','1 Golden Egg chance per week','Standard withdrawals within 48 hours']},
- {n:2,name:'Silver',hold:1000,team:3,ep:2000,bonus:0.1,fee:1.5,chances:2,perk:['+0.10% daily yield bonus','2 Golden Egg chances per week','Withdrawals within 24 hours','Access to Silver series products']},
- {n:3,name:'Gold',hold:5000,team:10,ep:10000,bonus:0.2,fee:1,chances:4,perk:['+0.20% daily yield bonus','4 Golden Egg chances per week','Withdrawal fee reduced to 1%','Platinum Vault access']},
- {n:4,name:'Platinum',hold:15000,team:30,ep:25000,bonus:0.35,fee:0.5,chances:6,perk:['+0.35% daily yield bonus','6 Golden Egg chances per week','Withdrawal fee reduced to 0.5%','Priority support line']},
- {n:5,name:'Palladium',hold:50000,team:100,ep:60000,bonus:0.5,fee:0,chances:10,perk:['+0.50% daily yield bonus','10 Golden Egg chances per week','Zero withdrawal fee','Dedicated account manager']}
+ {n:2,name:'Silver',hold:1000,team:3,ep:2000,bonus:0.1,fee:1.5,chances:2,perk:['+0.10% p.a. return bonus','2 Golden Egg chances per week','Withdrawals within 24 hours','Access to Silver series products']},
+ {n:3,name:'Gold',hold:5000,team:10,ep:10000,bonus:0.2,fee:1,chances:4,perk:['+0.20% p.a. return bonus','4 Golden Egg chances per week','Withdrawal fee reduced to 1%','Platinum Vault access']},
+ {n:4,name:'Platinum',hold:15000,team:30,ep:25000,bonus:0.35,fee:0.5,chances:6,perk:['+0.35% p.a. return bonus','6 Golden Egg chances per week','Withdrawal fee reduced to 0.5%','Priority support line']},
+ {n:5,name:'Palladium',hold:50000,team:100,ep:60000,bonus:0.5,fee:0,chances:10,perk:['+0.50% p.a. return bonus','10 Golden Egg chances per week','Zero withdrawal fee','Dedicated account manager']}
 ];
 const FAQ=[
- ['How is daily yield calculated?','Daily yield equals the product price multiplied by its daily rate. It is credited to your wallet at 00:05 and is shown under Transactions as Product yield. Your VIP level can add a small bonus on top.'],
- ['When do I get my principal back?','Principal is returned to your wallet on the maturity date shown in My Products, together with the final daily yield. You can track every contract in My Products.'],
+ ['How are returns calculated?','Each product shows an indicative annual return. It accrues daily (price × annual rate ÷ 365), is credited to your wallet at 00:05 and appears under Transactions as Product yield. Indicative returns are not guaranteed and can change between cycles.'],
+ ['Can I lose money?','Yes. Commodity prices move, and the value of a product can fall as well as rise. Past or indicative returns do not guarantee future results. Only invest money you can afford to set aside for the full term, and read the risk disclosure on each product.'],
+ ['When do I get my principal back?','Principal is returned to your wallet on the maturity date shown in My Products, together with the final accrued return. You can track every contract in My Products.'],
  ['How long do withdrawals take?','Standard withdrawals reach your bank within 48 hours. Silver members receive funds within 24 hours. USDT withdrawals usually arrive within 30 minutes of approval.'],
  ['What are the withdrawal limits and fees?','The minimum withdrawal is $50.00 and the daily maximum is $10,000.00. The fee depends on your VIP level, from 2% for Copper to 0% for Palladium.'],
- ['How do referral commissions work?','You earn a commission when a member of your team buys a product: 8% for Level 1, 3% for Level 2 and 1.5% for Level 3. Commission is credited as soon as their purchase is confirmed.'],
+ ['How do referral commissions work?','You earn a commission when a member of your team buys a product: 1% for Level 1, 0.5% for Level 2 and 0.25% for Level 3. Commission is credited as soon as their purchase is confirmed.'],
  ['What are Energy Points used for?','Energy Points unlock extra Golden Egg chances and Gold Coin Rain passes, and count toward VIP progression. You can also redeem 1,000 points for $1.00 wallet credit.'],
  ['I sent a recharge but my balance has not changed.','Bank QR transfers normally confirm within a few minutes. If it has been longer than 30 minutes, open the transaction in Transactions and choose Report an issue, or contact support with the reference number.'],
  ['How do I change my transaction PIN?','Open Profile, then Security, and choose Change PIN. You will be asked for your current PIN and a verification code.']
@@ -179,7 +183,7 @@ const EP_LOG=[
  {id:'EP-9034',title:'Gold Coin Rain · 29 coins',d:310,date:new Date(2026,10,15,20,5)}
 ];
 const REW_LOG=[
- {id:'RW-5521',kind:'Golden Egg',title:'Golden Egg Smashing',val:'+$12.50',date:new Date(2026,10,30,18,44)},
+ {id:'RW-5521',kind:'Golden Egg',title:'Golden Egg Smashing',val:'+$2.50',date:new Date(2026,10,30,18,44)},
  {id:'RW-5520',kind:'Gold Coin Rain',title:'Gold Coin Rain · 38 coins',val:'+420 EP',date:new Date(2026,10,29,20,6)},
  {id:'RW-5519',kind:'Task',title:'Invite bonus',val:'+200 EP',date:new Date(2026,10,16,19,41)},
  {id:'RW-5518',kind:'Golden Egg',title:'Golden Egg Smashing',val:'+800 EP',date:new Date(2026,10,12,13,20)},
@@ -227,7 +231,7 @@ const signCls=a=>a>0?'pos':'';
 const skeleton=(rows=4)=>`<div class="stack">${Array.from({length:rows},()=>`<div class="skel" style="height:${40+Math.floor(rnd()*40)}px"></div>`).join('')}</div>`;
 function logoMark(sz=36){return `<img class="logo-mark" src="${IMG.mark}" width="${sz}" height="${sz}" alt="" aria-hidden="true">`}
 function wordmark(o={}){return logoFull(o)}
-function logoFull(o={}){const h=o.h||40;return `<img class="logo-full" src="${IMG.logo}" alt="TOBEX Commodities" height="${h}" style="height:${h}px;width:auto">`}
+function logoFull(o={}){const h=o.h||40;return `<img class="logo-full logo-l" src="${IMG.logo}" alt="TOBEX Commodities" height="${h}" style="height:${h}px;width:auto"><img class="logo-full logo-d" src="${IMG.logoDark}" alt="TOBEX Commodities" height="${h}" style="height:${h}px;width:auto">`}
 function balancePanel(o={}){
   const mask=v=>S.hideBal?'••••••':v;const av=S.wallet.avail,fr=S.wallet.frozen,inv=holdings(),tot=av+fr+inv;
   const seg=[[av,'var(--c1)','Available'],[fr,'var(--c3)','Pending withdrawal'],[inv,'var(--c2)','In active products']];

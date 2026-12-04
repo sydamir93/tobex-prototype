@@ -43,23 +43,24 @@ function castBar(len,wid,hei,taper,mat,topTex){
  const mats=[mat,mat,top,mat,mat,mat];const m=new THREE.Mesh(g,mats);m.position.y=hei/2;
  // edge bevel illusion via slightly smaller second shell? keep
  return sh(m)}
-function metal(color,rough,extra={}){return new THREE.MeshPhysicalMaterial(Object.assign({color,metalness:1,roughness:rough,clearcoat:0,envMapIntensity:1.25},extra))}
+function brushed(base=150,amp=70){const n=512,e=document.createElement('canvas');e.width=e.height=n;const g=e.getContext('2d');g.fillStyle=`rgb(${base},${base},${base})`;g.fillRect(0,0,n,n);for(let i=0;i<2600;i++){const y=Math.random()*n,v=base+(Math.random()-.5)*amp;g.strokeStyle=`rgba(${v|0},${v|0},${v|0},.55)`;g.lineWidth=Math.random()*1.4+.3;g.beginPath();g.moveTo(0,y);g.lineTo(n,y+(Math.random()-.5)*2);g.stroke()}const t=new THREE.CanvasTexture(e);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
+function metal(color,rough,extra={}){return new THREE.MeshPhysicalMaterial(Object.assign({color,metalness:1,roughness:rough,clearcoat:0,envMapIntensity:1.55},extra))}
 const B={};
 B.gold=()=>{const m=metal(0xF2C450,.18);const t=stampTex([[86,'bold','FINE GOLD'],[74,'bold','999.9'],[50,'600','1 OZ · 31.10 g'],[38,'500','AU 204815']],'Au');
  const g=new THREE.Group();const b=(x,z,ry,y=0)=>{const k=castBar(3.0,1.5,.55,.08,m,t);k.position.set(x,k.position.y+y,z);k.rotation.y=ry;g.add(k)};
  b(0,-.78,0);b(0,.78,0);b(.1,0,.06,.55);S.add(g);blob(6.5,3.5,.45);look(3.2,4.2,6.6,0,.45,0)};
-B.silver=()=>{const m=metal(0xE6E8EA,.22);const t=stampTex([[80,'bold','FINE SILVER'],[74,'bold','999.5'],[50,'600','50 OZ · 1555 g'],[38,'500','AG 118407']],'Ag');
+B.silver=()=>{const m=metal(0xE9EBED,.3,{roughnessMap:brushed(120,110),envMapIntensity:1.45});const t=stampTex([[80,'bold','FINE SILVER'],[74,'bold','999.5'],[50,'600','50 OZ · 1555 g'],[38,'500','AG 118407']],'Ag');
  const g=new THREE.Group();[[-.88,0,-.03],[.9,0,.04]].forEach(([x,y,r])=>{const k=castBar(3.4,1.55,.7,.06,m,t);k.position.z=x;k.position.x=x*.25;k.rotation.y=r;g.add(k)});S.add(g);blob(7,3.8,.45);look(3,4.4,6.8,0,.4,0)};
-B.platinum=()=>{const m=metal(0xD5D8DC,.14);const t=stampTex([[84,'bold','PLATINUM'],[74,'bold','999.5'],[50,'600','10 OZ · 311 g'],[38,'500','PT 330971']],'Pt');
+B.platinum=()=>{const m=metal(0xDCDFE3,.26,{roughnessMap:brushed(110,100),envMapIntensity:1.5});const t=stampTex([[84,'bold','PLATINUM'],[74,'bold','999.5'],[50,'600','10 OZ · 311 g'],[38,'500','PT 330971']],'Pt');
  const k=castBar(3.6,1.8,.62,.045,m,t);k.rotation.y=-.18;S.add(k);
  // certificate card
  const ce=cv(700,500),g=ce.getContext('2d');g.fillStyle='#f6f3ea';g.fillRect(0,0,700,500);g.strokeStyle='#b89b5e';g.lineWidth=10;g.strokeRect(24,24,652,452);g.fillStyle='#3b3b3b';g.font='bold 46px Georgia';g.textAlign='center';g.fillText('Certificate of Assay',350,120);g.font='28px Georgia';['Platinum  ·  Fine 999.5','Weight 311.03 g','Serial PT 330971'].forEach((s,i)=>g.fillText(s,350,210+i*56));g.fillStyle='#b89b5e';g.beginPath();g.arc(560,400,46,0,7);g.fill();
  const card=new THREE.Mesh(new THREE.BoxGeometry(2.4,.02,1.7),[0,0,1,0,0,0].map(i=>new THREE.MeshStandardMaterial(i?{map:new THREE.CanvasTexture(ce),roughness:.8}:{color:0xf2efe6,roughness:.8})));card.position.set(-.6,.01,1.05);card.rotation.y=.22;sh(card);card.material[2].map.encoding=THREE.sRGBEncoding;S.add(card);k.position.z=-.35;k.position.x=.35;
  blob(7,4.2,.4);look(2.4,4.6,6.8,0,.3,.2)};
-B.tin=()=>{const m=metal(0xC9CBCB,.42,{roughnessMap:noiseTex(2,140,60)});
- const g=new THREE.Group();const t=stampTex([[110,'bold','Sn 99.9'],[70,'600','KLTM  ·  25 kg']],null);
- for(let L=0;L<3;L++)for(let i=0;i<3;i++){const k=castBar(2.6,.62,.32,.12,m,t);const lay=L%2;k.position.y+=L*.33;if(lay){k.rotation.y=Math.PI/2;k.position.x=(i-1)*.72}else k.position.z=(i-1)*.72;g.add(k)}
- g.rotation.y=.5;S.add(g);blob(5.5,5.5,.5);look(4.8,3.3,6.4,0,.5,0)};
+B.tin=()=>{const m=metal(0xE6E8E9,.28,{roughnessMap:brushed(120,90),envMapIntensity:1.6});
+ const g=new THREE.Group();const t=stampTex([[110,'bold','Sn 99.9'],[70,'600','KLTM · 25 kg']],null);
+ const W=.78;[[3,0],[2,1],[1,2]].forEach(([n,L])=>{for(let i=0;i<n;i++){const k=castBar(2.6,.7,.34,.1,m,t);k.position.z=(i-(n-1)/2)*W;k.position.y+=L*.31;g.add(k)}});
+ g.rotation.y=-.42;S.add(g);blob(5.5,4.5,.5);look(3.6,5.0,6.4,0,.35,0)};
 B.copper=()=>{const m=metal(0xD9825A,.36,{roughnessMap:noiseTex(3,150,90)});
  const g=new THREE.Group();for(let i=0;i<7;i++){const pl=new THREE.Mesh(new THREE.BoxGeometry(3.2,.06,2.4),m);pl.position.set((Math.random()-.5)*.08,.03+i*.065,(Math.random()-.5)*.08);pl.rotation.y=(Math.random()-.5)*.03;g.add(sh(pl));
   // nodular surface bump on top plate
@@ -77,16 +78,29 @@ function drum(color,label){const g=new THREE.Group();const r=1,h=2.9;
   const lab=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.0,.7,64,1,true,-.7,1.4),new THREE.MeshStandardMaterial({map:t,roughness:.7}));lab.position.y=h*.5;g.add(lab)}
  return g}
 B.crude=()=>{const a=drum(0x1d3557,['BRENT CRUDE','API 38 · 159 L']),b=drum(0x1d3557,['BRENT CRUDE','API 38 · 159 L']);a.position.set(-1.1,0,0);a.rotation.y=.35;b.position.set(1.15,0,-.6);b.rotation.y=-.2;S.add(a,b);blob(7,4.5,.5);look(3.5,4.6,9.4,0,1.35,0)};
-B.lng=()=>{const g=new THREE.Group();const white=new THREE.MeshPhysicalMaterial({color:0xf1f1ee,roughness:.35,metalness:.1,clearcoat:.5});const steel=new THREE.MeshStandardMaterial({color:0x8d9399,metalness:.8,roughness:.4});
- const tank=(x,z,s)=>{const t=new THREE.Group();const sp=new THREE.Mesh(new THREE.SphereGeometry(1,64,48),white);sp.position.y=1.55;t.add(sp);const belt=new THREE.Mesh(new THREE.TorusGeometry(1.005,.03,12,96),steel);belt.rotation.x=Math.PI/2;belt.position.y=1.55;t.add(belt);
-  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;const l=new THREE.Mesh(new THREE.CylinderGeometry(.045,.05,1.55,12),steel);l.position.set(Math.cos(a)*.98,.775,Math.sin(a)*.98);t.add(l)}
-  const st=new THREE.Mesh(new THREE.TorusGeometry(.98,.02,8,64),steel);st.rotation.x=Math.PI/2;st.position.y=.35;t.add(st);
-  // stair spiral hint
-  
-  t.scale.setScalar(s);t.position.set(x,0,z);g.add(sh(t))};
- tank(-1.25,0,1);tank(1.15,-.6,.9);tank(.2,1.4,.62);
- const pad=new THREE.Mesh(new THREE.BoxGeometry(5.6,.08,4.6),new THREE.MeshStandardMaterial({color:0x9c9a94,roughness:.9}));pad.position.set(0,.04,.25);g.add(sh(pad));g.position.y=.0;
- S.add(g);blob(7.5,6,.35);look(4.2,5.4,9.6,0,1.1,.2)};
+B.lng=()=>{const g=new THREE.Group();
+ const frameM=new THREE.MeshPhysicalMaterial({color:0x1f4e79,roughness:.38,metalness:.45,clearcoat:.5});
+ const tankM=new THREE.MeshPhysicalMaterial({color:0xf2f2ee,roughness:.22,metalness:.15,clearcoat:.8,clearcoatRoughness:.15});
+ const steel=new THREE.MeshStandardMaterial({color:0x9aa1a8,metalness:.9,roughness:.3});
+ const L=4.4,W=1.75,H=1.85,t=.11;
+ const bar=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),frameM);m.position.set(x,y,z);g.add(m)};
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>{bar(t,H,t,sx*(L/2-t/2),H/2,sz*(W/2-t/2));});
+ [0+t/2,H-t/2].forEach(y=>{[-1,1].forEach(sz=>bar(L,t,t,0,y,sz*(W/2-t/2)));[-1,1].forEach(sx=>bar(t,t,W,sx*(L/2-t/2),y,0))});
+ [-1,1].forEach(sx=>{[-1,1].forEach(sz=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.4,.06,.06),frameM);m.position.set(sx*(L/2-.25),H*.5,sz*(W/2-t/2));m.rotation.z=sx*sz*.75;g.add(m)})});
+ // corner castings
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([sx,sz])=>[t/2,H-t/2].forEach(y=>{const c=new THREE.Mesh(new THREE.BoxGeometry(.16,.14,.16),steel);c.position.set(sx*(L/2-.08),y,sz*(W/2-.08));g.add(c)}));
+ // tank barrel with dished ends
+ const r=.78,len=L-.7;const body=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,96,1,true),tankM);body.rotation.z=Math.PI/2;body.position.y=H/2;g.add(body);
+ [-1,1].forEach(sx=>{const e=new THREE.Mesh(new THREE.SphereGeometry(r,64,32,0,Math.PI*2,0,Math.PI/2),tankM);e.scale.y=.32;e.rotation.z=-sx*Math.PI/2;e.position.set(sx*len/2,H/2,0);g.add(e)});
+ // stiffening rings
+ [-.35,.35].forEach(f=>{const ring=new THREE.Mesh(new THREE.TorusGeometry(r+.01,.025,12,96),tankM);ring.rotation.y=Math.PI/2;ring.position.set(f*len,H/2,0);g.add(ring)});
+ // walkway on top + valve box
+ const walk=new THREE.Mesh(new THREE.BoxGeometry(L*.55,.04,.42),steel);walk.position.set(0,H/2+r+.02,0);g.add(walk);
+ const vb=new THREE.Mesh(new THREE.BoxGeometry(.5,.32,.5),frameM);vb.position.set(-L/2+.55,.38,0);g.add(vb);
+ // label band
+ const e=cv(1024,160),q=e.getContext('2d');q.fillStyle='#1f4e79';q.fillRect(0,0,1024,160);q.fillStyle='#fff';q.font='bold 86px Arial';q.textAlign='center';q.fillText('LNG · UN 1972',512,112);const tx=new THREE.CanvasTexture(e);
+ const lab=new THREE.Mesh(new THREE.CylinderGeometry(r+.004,r+.004,1.3,96,1,true,Math.PI*.15,Math.PI*.7),new THREE.MeshStandardMaterial({map:tx,roughness:.5}));lab.rotation.z=Math.PI/2;lab.position.y=H/2;g.add(lab);
+ g.rotation.y=-.5;g.position.set(0,0,0);S.add(sh(g));blob(7.5,4.5,.45);look(4.6,3.6,8.2,0,.95,0)};
 B.palm=()=>{const glass=new THREE.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.03,transmission:.92,transparent:true,opacity:.35,clearcoat:1,envMapIntensity:1.6,side:THREE.DoubleSide});
  const oil=new THREE.MeshPhysicalMaterial({color:0xe27a17,roughness:.08,clearcoat:1,metalness:0,emissive:0x6a2a00,emissiveIntensity:.25});
  const jar=new THREE.Group();const pts=[[0,0],[.95,0],[1,.06],[1,2.2],[.92,2.35],[.6,2.45],[.6,2.7],[0,2.7]].map(p=>new THREE.Vector2(p[0],p[1]));

@@ -1,31 +1,36 @@
 /* ================= ROUTER + SHELL ================= */
 const LEAVE=[];const onLeave=fn=>LEAVE.push(fn);const runLeave=()=>{while(LEAVE.length){try{LEAVE.pop()()}catch(e){}}};
 const NAV=[
- {g:'Overview',i:[['dashboard','Overview','house']]},
- {g:'Marketplace',i:[['products','Products','boxes-stacked'],['myproducts','My Products','briefcase']]},
- {g:'Finance',i:[['wallet','Wallet','wallet'],['transactions','Transactions','arrow-right-arrow-left'],['earnings','My Earnings','chart-line']]},
- {g:'Network',i:[['team','My Team','users']]},
- {g:'Rewards',i:[['rewards','Rewards Centre','gift'],['energy','Energy Points','bolt'],['vip','VIP Membership','crown'],['egg','Golden Egg Smashing','egg'],['coinrain','Gold Coin Rain','coins']]},
+ {g:'',i:[['dashboard','Overview','house']]},
+ {g:'Invest',i:[['products','Products','boxes-stacked'],['wallet','Wallet','wallet'],['transactions','Transactions','arrow-right-arrow-left'],['earnings','Earnings','chart-line']]},
+ {g:'Community',i:[['team','My Team','users'],['rewards','Rewards','gift']]},
  {g:'Account',i:[['profile','Profile','user'],['notifications','Notifications','bell'],['preferences','Settings','gear'],['help','Help & Support','circle-question']]}
 ];
+const PAGES=[['dashboard','Overview','house'],['products','Products','boxes-stacked'],['myproducts','My Products','briefcase'],['wallet','Wallet','wallet'],['recharge','Recharge','arrow-down'],['withdraw','Withdraw','arrow-up'],['transactions','Transactions','arrow-right-arrow-left'],['earnings','My Earnings','chart-line'],['team','My Team','users'],['rewards','Rewards Centre','gift'],['energy','Energy Points','bolt'],['vip','VIP Membership','crown'],['egg','Golden Egg Smashing','egg'],['coinrain','Gold Coin Rain','coins'],['profile','Profile','user'],['notifications','Notifications','bell'],['preferences','Settings','gear'],['help','Help & Support','circle-question']];
+const SUBNAV={
+ products:[['products','Catalogue','boxes-stacked'],['myproducts','My Products','briefcase']],
+ rewards:[['rewards','Overview','gift'],['energy','Energy Points','bolt'],['vip','VIP Membership','crown'],['egg','Golden Egg','egg'],['coinrain','Gold Coin Rain','coins']]
+};
+const SUBOF={products:'products',myproducts:'products',rewards:'rewards',energy:'rewards',vip:'rewards',egg:'rewards',coinrain:'rewards'};
+const subnav=k=>{const g=SUBOF[k];if(!g)return '';return `<nav class="subnav" aria-label="${g==='products'?'Products':'Rewards'} sections">${SUBNAV[g].map(x=>`<a href="#${x[0]}" data-go="${x[0]}" ${x[0]===k?'aria-current="page"':''}>${I(x[2])}${x[1]}</a>`).join('')}</nav>`};
 const MORE=[['earnings','My Earnings','chart-line'],['team','My Team','users'],['transactions','Transactions','arrow-right-arrow-left'],['egg','Golden Egg Smashing','egg'],['coinrain','Gold Coin Rain','coins'],['energy','Energy Points','bolt'],['vip','VIP Membership','crown'],['profile','Profile','user'],['notifications','Notifications','bell'],['preferences','Settings','gear']];
 const R={
  dashboard:{t:'Overview',sec:'Home',nav:'dashboard',v:vDashboard},
- products:{t:'Products',sec:'Marketplace',nav:'products',v:vProducts},
+ products:{t:'Products',sec:'Invest',nav:'products',v:vProducts},
  product:{t:'Product details',sec:'Products',nav:'products',v:()=>vProduct(S.arg)},
  checkout:{t:'Purchase',sec:'Products',nav:'products',v:()=>vCheckout(S.arg)},
- myproducts:{t:'My Products',sec:'Marketplace',nav:'myproducts',v:vMyProducts},
- wallet:{t:'Wallet',sec:'Finance',nav:'wallet',v:vWallet},
+ myproducts:{t:'My Products',sec:'Products',nav:'products',v:vMyProducts},
+ wallet:{t:'Wallet',sec:'Invest',nav:'wallet',v:vWallet},
  recharge:{t:'Recharge',sec:'Wallet',nav:'wallet',v:vRecharge,m:()=>{const rc=S.flow.rc;if(rc&&rc.step===3&&rc.status==='idle'){if(rc.exp&&rc.exp<=Date.now()){rc.status='expired';renderMain()}else rcStartTimer(!!rc.exp)}}},
  withdraw:{t:'Withdraw',sec:'Wallet',nav:'wallet',v:vWithdraw},
- transactions:{t:'Transactions',sec:'Finance',nav:'transactions',v:vTransactions},
- earnings:{t:'My Earnings',sec:'Finance',nav:'earnings',v:vEarnings},
- team:{t:'My Team',sec:'Network',nav:'team',v:vTeam},
- rewards:{t:'Rewards Centre',sec:'Rewards',nav:'rewards',v:vRewards},
- energy:{t:'Energy Points',sec:'Rewards',nav:'energy',v:vEnergy},
- vip:{t:'VIP Membership',sec:'Rewards',nav:'vip',v:vVip},
- egg:{t:'Golden Egg Smashing',sec:'Rewards',nav:'egg',v:vEgg,m:mountEgg,game:true},
- coinrain:{t:'Gold Coin Rain',sec:'Rewards',nav:'coinrain',v:vCoinRain,m:mountRain,game:true},
+ transactions:{t:'Transactions',sec:'Invest',nav:'transactions',v:vTransactions},
+ earnings:{t:'My Earnings',sec:'Invest',nav:'earnings',v:vEarnings},
+ team:{t:'My Team',sec:'Community',nav:'team',v:vTeam},
+ rewards:{t:'Rewards Centre',sec:'Community',nav:'rewards',v:vRewards},
+ energy:{t:'Energy Points',sec:'Rewards',nav:'rewards',v:vEnergy},
+ vip:{t:'VIP Membership',sec:'Rewards',nav:'rewards',v:vVip},
+ egg:{t:'Golden Egg Smashing',sec:'Rewards',nav:'rewards',v:vEgg,m:mountEgg,game:true},
+ coinrain:{t:'Gold Coin Rain',sec:'Rewards',nav:'rewards',v:vCoinRain,m:mountRain,game:true},
  profile:{t:'Profile',sec:'Account',nav:'profile',v:vProfile},
  notifications:{t:'Notifications',sec:'Account',nav:'notifications',v:vNotifications},
  preferences:{t:'Settings',sec:'Account',nav:'preferences',v:vPrefs},
@@ -54,7 +59,7 @@ function paintMain(top){
   const pr=parseRoute(S.route),r=R[pr.key];if(!r)return;if(r.game&&!top)return;
   const y=window.scrollY;const fk=top?null:focusKey(document.activeElement);clearROs();const main=$('#content');
   if(top&&!firstPaint&&SKEL_ROUTES.includes(pr.key)&&!S.loaded.has(pr.key)){S.loaded.add(pr.key);main.innerHTML=skeletonPage();updateChrome(pr);window.scrollTo(0,0);focusMain();const want=S.route;setTimeout(()=>{if(S.route===want)paintMain(true)},REDUCED()?150:520);return}
-  main.innerHTML=r.v();mountCharts(main);r.m&&r.m();updateChrome(pr);
+  main.innerHTML=subnav(pr.key)+r.v();mountCharts(main);r.m&&r.m();updateChrome(pr);
   if(top){window.scrollTo(0,0);if(!r.game&&!firstPaint&&!main.contains(document.activeElement)){focusMain()}}else{window.scrollTo(0,y);restoreFocus(fk)}
   firstPaint=false;
 }
@@ -73,15 +78,15 @@ function updateBadges(){
   $$('[data-dot="notif"]').forEach(b=>{b.textContent=n;b.hidden=!n});
 }
 function buildShell(){
-  const sideNav=NAV.map(g=>`<div class="side-grp">${g.g}</div>${g.i.map(i=>`<a class="nav-i" href="#${i[0]}" data-go="${i[0]}" data-navkey="${i[0]}" data-tip="${i[1]}">${I(i[2])}<span class="lbl">${i[1]}</span>${i[0]==='notifications'?`<span class="nav-badge" data-badge="notif" hidden>0</span>`:''}</a>`).join('')}`).join('');
+  const sideNav=NAV.map(g=>`${g.g?`<div class="side-grp">${g.g}</div>`:'<div style="height:10px"></div>'}${g.i.map(i=>`<a class="nav-i" href="#${i[0]}" data-go="${i[0]}" data-navkey="${i[0]}" data-tip="${i[1]}">${I(i[2])}<span class="lbl">${i[1]}</span>${i[0]==='notifications'?`<span class="nav-badge" data-badge="notif" hidden>0</span>`:''}</a>`).join('')}`).join('');
   const bn=[['dashboard','Home','house'],['products','Products','boxes-stacked'],['wallet','Wallet','wallet'],['rewards','Rewards','gift']];
   $('#app').innerHTML=`<a class="skip" href="#content" data-act="skip">Skip to content</a>
   <aside class="side" id="side" aria-label="Main navigation"><div class="side-brand"><a href="#dashboard" data-go="dashboard" aria-label="TOBEX Commodities home">${logoMark(36)}${logoFull({h:40})}</a></div><nav class="side-nav" aria-label="Primary">${sideNav}</nav>
   <div class="side-foot"><button class="nav-i" data-act="navToggle" data-tip="Collapse menu" aria-label="Toggle sidebar">${I('angles-left')}<span class="lbl">Collapse</span></button></div></aside><div class="scrim nav-scrim" data-act="navClose"></div>
-  <div class="main"><header class="top"><button class="icon-btn hide-m" data-act="navToggle" aria-label="Toggle navigation">${I('bars')}</button><a class="m-brand" href="#dashboard" data-go="dashboard" aria-label="TOBEX Commodities home"><img src="${IMG.logo}" alt="TOBEX Commodities"></a><button class="icon-btn m-back" data-act="back" aria-label="Back">${I('arrow-left')}</button><span class="m-title" id="mTitle"></span><div class="crumbs" id="crumbs"></div>
+  <div class="main"><header class="top"><button class="icon-btn hide-m" data-act="navToggle" aria-label="Toggle navigation">${I('bars')}</button><a class="m-brand" href="#dashboard" data-go="dashboard" aria-label="TOBEX Commodities home">${logoFull({h:30})}</a><button class="icon-btn m-back" data-act="back" aria-label="Back">${I('arrow-left')}</button><span class="m-title" id="mTitle"></span><div class="crumbs" id="crumbs"></div>
    <div class="gsearch" role="search"><span class="inp-i">${I('magnifying-glass')}</span><input id="gq" type="search" placeholder="Search pages, products, transactions" autocomplete="off" aria-label="Search" role="combobox" aria-expanded="false" aria-controls="gres"><div class="search-res" id="gres" role="listbox" hidden></div></div>
    <div class="top-act"><button class="icon-btn only-m" data-act="searchOpen" aria-label="Search" style="display:none">${I('magnifying-glass')}</button><button class="icon-btn" data-act="themeMenu" id="themeBtn" aria-label="Change theme" aria-haspopup="menu" aria-expanded="false">${I('circle-half-stroke')}</button><button class="icon-btn" data-act="bell" aria-label="Notifications" aria-haspopup="menu" aria-expanded="false">${I('bell')}<span class="dot" data-dot="notif" hidden>0</span></button><button class="prof-btn" data-act="profMenu" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">${avatar(USER.name)}<span class="pn sm" style="font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${USER.first}</span>${I('chevron-down','hide-m')}</button></div></header>
-   <main class="page" id="content" style="outline:none"></main><footer class="foot"><span>© 2026 TOBEX Commodities. Prototype with illustrative data.</span><span>All amounts in USD · GMT+8</span></footer></div>
+   <main class="page" id="content" style="outline:none"></main><footer class="foot"><span>© 2026 TOBEX Commodities [legal entity name] · Licence no. [to be inserted] · Prototype with illustrative data.</span><span>Capital at risk · All amounts in USD · GMT+8</span></footer></div>
   <nav class="bnav" aria-label="Mobile primary">${bn.map(b=>`<a class="bn-i" href="#${b[0]}" data-go="${b[0]}" data-bn="${b[0]}">${I(b[2])}<span>${b[1]}</span></a>`).join('')}<button class="bn-i" data-act="more" data-bn="more" aria-haspopup="dialog" aria-label="More">${I('ellipsis')}<span>More</span></button></nav>`;
   S.shell=true;syncNav();updateThemeIcon();
 }
@@ -117,7 +122,7 @@ function closeSheet(now){
 /* ---- global search ---- */
 function searchIndex(q){
   q=q.toLowerCase().trim();if(!q)return [];const out=[];
-  NAV.forEach(g=>g.i.forEach(i=>{if(i[1].toLowerCase().includes(q))out.push({ic:i[2],t:i[1],s:'Page',go:i[0]})}));
+  PAGES.forEach(i=>{if(i[1].toLowerCase().includes(q))out.push({ic:i[2],t:i[1],s:'Page',go:i[0]})});
   PRODUCTS.forEach(p=>{if((p.name+' '+p.cat).toLowerCase().includes(q))out.push({ic:p.icon,t:p.name,s:money(p.price,{dec:0}),go:'product-'+p.id})});
   TX.filter(t=>(t.id+' '+t.title).toLowerCase().includes(q)).slice(0,3).forEach(t=>out.push({ic:TXT[t.type].i,t:t.title,s:t.id,tx:t.id}));
   MEMBERS.filter(m=>(m.name+' '+m.id).toLowerCase().includes(q)).slice(0,3).forEach(m=>out.push({ic:'user',t:m.name,s:'Team · L'+m.lvl,mem:m.idx}));
@@ -140,7 +145,7 @@ A.filterSheet=()=>{closeSheet(true);lastFocus=document.activeElement;const w=doc
   const pr=U('prodPrice','any'),so=U('prodSort','featured');
   w.innerHTML=`<div class="scrim" data-act="moreClose"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Filter products"><div class="sheet-grab" aria-hidden="true"></div><div class="row-b" style="margin-bottom:8px"><h2 class="t-h2">Filters</h2><button class="icon-btn" data-act="moreClose" aria-label="Close filters">${I('xmark')}</button></div>
   <div class="t-cap" style="margin:8px 0 4px">Price</div>${[['any','Any price'],['lt300','Under $300'],['mid','$300 to $800'],['gt800','Over $800']].map(o=>opt('prodPrice',o[0],o[1],pr)).join('')}
-  <div class="t-cap" style="margin:14px 0 4px">Sort by</div>${[['featured','Featured'],['rate','Daily rate: high to low'],['pasc','Price: low to high'],['pdesc','Price: high to low'],['term','Term: shortest first']].map(o=>opt('prodSort',o[0],o[1],so)).join('')}
+  <div class="t-cap" style="margin:14px 0 4px">Sort by</div>${[['featured','Featured'],['rate','Return: high to low'],['pasc','Price: low to high'],['pdesc','Price: high to low'],['term','Term: shortest first']].map(o=>opt('prodSort',o[0],o[1],so)).join('')}
   <div style="margin-top:14px"><div class="row-b" style="padding:12px 0;border-top:1px solid var(--line);align-items:flex-start"><div style="min-width:0"><div class="t-h3">Only products available to me</div><div class="muted sm">Hides lots above your VIP level and sold-out lots.</div></div><button type="button" class="switch" role="switch" aria-checked="${!!U('prodAvail',false)}" aria-label="Only products available to me" data-act="fsAvail"></button></div></div>
   <div class="row" style="gap:8px;margin-top:16px"><button class="btn sec grow" data-act="fsReset">Reset</button><button class="btn grow" data-act="fsApply">Show results</button></div></div>`;
   $('#layer').appendChild(w);sheetEl=w;$('.sheet .menu-i',w).focus()};
@@ -156,7 +161,7 @@ A.sheetTheme=d=>{S.theme=d.v;applyTheme();$$('#sheetWrap .seg button').forEach(b
 A.pw=(d,el)=>{const i=$('#'+d.for);const show=i.type==='password';i.type=show?'text':'password';el.setAttribute('aria-pressed',show);el.setAttribute('aria-label',show?'Hide password':'Show password');el.innerHTML=I(show?'eye-slash':'eye')};
 A.themeMenu=(d,el)=>{if(menuEl&&menuEl._anchor===el)return closeMenu();openMenu(el,['light|Light|sun','dark|Dark|moon','system|System|circle-half-stroke'].map(x=>{const [v,l,i]=x.split('|');return `<button class="menu-i" role="menuitemradio" aria-checked="${S.theme===v}" data-act="setTheme" data-v="${v}">${I(i)}${l}${S.theme===v?`<span style="margin-left:auto">${I('check')}</span>`:''}</button>`}).join(''))};
 A.setTheme=d=>{S.theme=d.v;applyTheme();closeMenu();if(S.route==='preferences')renderMain();toast(`Theme set to ${d.v}.`,'ok')};
-A.bell=(d,el)=>{if(menuEl&&menuEl._anchor===el)return closeMenu();const l=S.notifs.slice(0,5);openMenu(el,`<div class="row-b" style="padding:12px 16px;border-bottom:1px solid var(--line)"><b class="t-h3">Notifications ${unread()?chip(unread()+' new','ok'):''}</b><button class="link-b" data-act="markAll" ${unread()?'':'disabled'}>Mark all read</button></div><div style="max-height:360px;overflow:auto">${l.map(n=>`<button class="n-i ${n.read?'':'unread'}" data-act="openNotif" data-id="${n.id}"><span class="n-ic ${n.t}">${I(n.ic)}</span><span style="min-width:0;padding-right:14px"><b class="sm" style="display:block">${esc(n.title)}</b><span class="xs muted">${fDT(n.date)}</span></span></button>`).join('')}</div><div style="padding:8px"><button class="btn sec sm full" data-go="notifications" data-act="closeMenu">View all notifications</button></div>`,{cls:'notif-pop'})};
+A.bell=(d,el)=>{if(menuEl&&menuEl._anchor===el)return closeMenu();const l=S.notifs.slice(0,5);openMenu(el,`<div class="row-b" style="padding:12px 16px;border-bottom:1px solid var(--line)"><b class="t-h3">Notifications ${unread()?chip(unread()+' new','ok'):''}</b><button class="link-b" data-act="markAll" ${unread()?'':'disabled'}>Mark all read</button></div><div style="max-height:360px;overflow:auto">${l.map(n=>`<button class="n-i ${n.read?'':'unread'}" data-act="openNotif" data-id="${n.id}">${n.t==='red'?`<span class="n-ic red">${I(n.ic)}</span>`:''}<span style="min-width:0;padding-right:14px"><b class="sm" style="display:block">${esc(n.title)}</b><span class="xs muted">${fDT(n.date)}</span></span></button>`).join('')}</div><div style="padding:8px"><button class="btn sec sm full" data-go="notifications" data-act="closeMenu">View all notifications</button></div>`,{cls:'notif-pop'})};
 A.closeMenu=()=>closeMenu();
 A.profMenu=(d,el)=>{if(menuEl&&menuEl._anchor===el)return closeMenu();openMenu(el,`<div class="menu-h"><b class="t-h3">${USER.name}</b><div class="xs muted">${USER.email}</div></div><hr>${[['profile','Profile','circle-user'],['preferences','Settings','gear'],['vip','VIP Membership','crown'],['help','Help & Support','circle-question']].map(i=>`<button class="menu-i" data-go="${i[0]}" data-act="closeMenu">${I(i[2])}${i[1]}</button>`).join('')}<button class="menu-i" data-act="install">${I('mobile-screen-button')}Install app</button><hr><button class="menu-i danger" data-act="logout">${I('right-from-bracket')}Sign out</button>`)};
 A.logout=()=>{closeMenu();closeSheet(true);S.auth=false;S.skel=false;toast('You have been signed out.','','Signed out');go('login')};
@@ -221,6 +226,7 @@ A.checkoutConfirm=()=>{
   confirmDialog({title:'Confirm purchase',body:`You are about to buy <b>${p.name} × ${co.qty}</b> for <b class="num">${money(p.price*co.qty)}</b>. The amount will be deducted from your wallet.`,label:'Place order',icon:'cart-shopping',onYes:async()=>{await wait(900);doPurchase();renderMain();window.scrollTo(0,0);toast('Your contract is now active.','ok','Order placed')}});
 };
 A.clearCo=()=>{S.flow.co=null};
+A.riskTab=(d,el,e)=>{e.preventDefault();S.ui.pdTab='risks';go('product-'+d.id)};
 A.ownedDetail=d=>ownedDrawer(d.id);
 /* recharge */
 A.rcQuick=d=>{const rc=S.flow.rc;rc.amount=d.v;const i=$('#rc-amt');if(i){i.value=d.v;setErr($('form[data-form="rcAmount"]'),'rc-amt','')}$$('[data-act="rcQuick"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===d.v));updateRcSummary()};

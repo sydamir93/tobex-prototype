@@ -54,8 +54,8 @@ function eggPoints(n=80){const p=[];for(let i=0;i<=n;i++){const t=Math.PI*i/n;p.
 function circText(ctx,text,cx,cy,rad,size,start){ctx.save();ctx.translate(cx,cy);ctx.font=`700 ${size}px Cinzel, Georgia, serif`;ctx.textAlign='center';ctx.textBaseline='middle';const step=Math.PI*2/text.length;for(let i=0;i<text.length;i++){ctx.save();ctx.rotate(start+i*step);ctx.translate(0,-rad);ctx.fillText(text[i],0,0);ctx.restore()}ctx.restore()}
 function coinTextures(r){
   const N=512,c=N/2;const mk=mode=>{const cv=cvs(N,N),x=cv.getContext('2d');const b=mode==='b';
-    if(b){x.fillStyle='#7a7a7a';x.fillRect(0,0,N,N)}else{const g=x.createRadialGradient(c*.8,c*.7,20,c,c,c);g.addColorStop(0,'#FBE7A0');g.addColorStop(.55,'#E7B94A');g.addColorStop(1,'#B98614');x.fillStyle=g;x.fillRect(0,0,N,N)}
-    const hi=b?'#fff':'rgba(255,248,210,.55)',lo=b?'#000':'rgba(90,55,0,.55)';
+    if(b){x.fillStyle='#7a7a7a';x.fillRect(0,0,N,N)}else{const g=x.createRadialGradient(c*.8,c*.7,20,c,c,c);g.addColorStop(0,'#F4C95A');g.addColorStop(.55,'#D9A12A');g.addColorStop(1,'#9A680C');x.fillStyle=g;x.fillRect(0,0,N,N)}
+    const hi=b?'#fff':'rgba(250,200,90,.55)',lo=b?'#000':'rgba(80,45,0,.6)';
     x.strokeStyle=hi;x.lineWidth=14;x.beginPath();x.arc(c,c,c-14,0,7);x.stroke();
     x.strokeStyle=lo;x.lineWidth=3;x.beginPath();x.arc(c,c,c-26,0,7);x.stroke();
     x.fillStyle=hi;for(let a=0;a<64;a++){const t=a/64*Math.PI*2;x.beginPath();x.arc(c+Math.cos(t)*(c-42),c+Math.sin(t)*(c-42),5,0,7);x.fill()}
@@ -72,17 +72,17 @@ function coinTextures(r){
   return {face,bump,edge};
 }
 function coinKit(r,env){
-  const t=coinTextures(r);
+  const t=coinTextures(r);t.face.encoding=THREE.sRGBEncoding;
   const faceM=new THREE.MeshStandardMaterial({map:t.face,bumpMap:t.bump,bumpScale:3.2,metalness:1,roughness:.27,envMap:env,envMapIntensity:1.35});
-  const edgeM=new THREE.MeshStandardMaterial({color:0xE0AE3A,bumpMap:t.edge,bumpScale:2,metalness:1,roughness:.3,envMap:env,envMapIntensity:1.3});
+  const edgeM=new THREE.MeshStandardMaterial({color:new THREE.Color(0xE0AE3A).convertSRGBToLinear(),bumpMap:t.edge,bumpScale:2,metalness:1,roughness:.34,envMap:env,envMapIntensity:1.05});
   const geo=new THREE.CylinderGeometry(1,1,.15,64,1);
   return {geo,mats:[edgeM,faceM,faceM],dispose(){geo.dispose();faceM.dispose();edgeM.dispose();Object.values(t).forEach(x=>x.dispose())}};
 }
 const glowTex=()=>{const c=cvs(64,64),x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'rgba(255,240,180,1)');g.addColorStop(.3,'rgba(255,200,90,.6)');g.addColorStop(1,'rgba(255,200,90,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)};
 /* ================= GOLDEN EGG ================= */
 const EGG_PRIZES=[
- {k:'ep',v:200,w:34,tier:'Common',t:'200 Energy Points'},{k:'ep',v:500,w:24,tier:'Uncommon',t:'500 Energy Points'},{k:'cash',v:5,w:17,tier:'Rare',t:'$5.00 wallet bonus'},
- {k:'ep',v:800,w:10,tier:'Rare',t:'800 Energy Points'},{k:'pass',v:1,w:6,tier:'Uncommon',t:'Gold Coin Rain pass'},{k:'cash',v:12.5,w:6,tier:'Epic',t:'$12.50 wallet bonus'},{k:'cash',v:50,w:3,tier:'Legendary',t:'$50.00 wallet bonus'}
+ {k:'ep',v:200,w:34,tier:'Common',t:'200 Energy Points'},{k:'ep',v:500,w:24,tier:'Uncommon',t:'500 Energy Points'},{k:'cash',v:1,w:17,tier:'Rare',t:'$1.00 wallet bonus'},
+ {k:'ep',v:800,w:10,tier:'Rare',t:'800 Energy Points'},{k:'pass',v:1,w:6,tier:'Uncommon',t:'Gold Coin Rain pass'},{k:'cash',v:2.5,w:6,tier:'Epic',t:'$2.50 wallet bonus'},{k:'cash',v:10,w:3,tier:'Legendary',t:'$10.00 wallet bonus'}
 ];
 const pickPrize=()=>{const tot=EGG_PRIZES.reduce((a,p)=>a+p.w,0);let x=Math.random()*tot;for(const p of EGG_PRIZES){x-=p.w;if(x<=0)return p}return EGG_PRIZES[0]};
 function vEgg(){

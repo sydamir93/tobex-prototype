@@ -39,7 +39,7 @@ const NGO={Wallet:'transactions',Security:'profile',Rewards:'rewards',Team:'team
 REG.notifList=()=>{
   const f=U('nF','all'),c=U('nC','all');const a=S.notifs.filter(n=>(f==='all'||!n.read)&&(c==='all'||n.cat===c));
   if(!a.length)return `<section class="card">${empty('bell-slash',S.notifs.length?'No notifications match':'You are all caught up','Alerts about your wallet, products and team will appear here.',S.notifs.length?btn('Show all',{v:'sec',act:'nAll'}):'')}</section>`;
-  return `<section class="card"><div class="list">${a.map(n=>`<button class="n-i ${n.read?'':'unread'}" data-act="openNotif" data-id="${n.id}" style="padding:16px 20px"><span class="n-ic ${n.t}">${I(n.ic)}</span><span style="min-width:0;flex:1;padding-right:18px"><b class="sm" style="display:block;font-weight:600">${esc(n.title)}</b><span class="sm muted" style="display:block;margin:2px 0 4px">${esc(n.txt)}</span><span class="xs muted">${n.cat} · ${fDT(n.date)}</span></span></button>`).join('')}</div></section>`;
+  return `<section class="card"><div class="list">${a.map(n=>`<button class="n-i ${n.read?'':'unread'}" data-act="openNotif" data-id="${n.id}" style="padding:16px 20px">${n.t==='red'?`<span class="n-ic red">${I(n.ic)}</span>`:''}<span style="min-width:0;flex:1;padding-right:18px"><b class="sm" style="display:block;font-weight:600">${esc(n.title)}</b><span class="sm muted" style="display:block;margin:2px 0 4px">${esc(n.txt)}</span><span class="xs muted">${n.cat} · ${fDT(n.date)}</span></span></button>`).join('')}</div></section>`;
 };
 function vNotifications(){
   const cats=['all',...new Set(NOTIFS.map(n=>n.cat))];
